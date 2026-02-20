@@ -375,11 +375,12 @@ MVP 阶段证明闭环可以跑通之后，第二个核心问题是：**如何�
 
 所有 L2/L3 候选条目必须先进入队列，绝不允许绕过队列直接写入正式记忆，这是保证记忆库质量的核心机制。
 
-- [ ] 设计 `.memory_system/meta/insights_queue.yaml`
+- [x] 设计 `.memory_system/meta/insights_queue.yaml`（仅保留 pending）
 
   队列中每条候选记录的建议字段：`candidate_id / proposed_layer / content / evidence / confidence / status / decision`
 
-  - DoD：所有 L2/L3 候选先入队列，不直接写入正式 memory；队列是记忆治理的唯一入口
+  - 配套归档：新增 `.memory_system/meta/insights_queue_history/YYYY-MM.yaml`，按月记录 review 审计结果
+  - DoD：队列只承载待处理项，历史审计按月归档，避免队列膨胀
 
 ### 5.2 Review Prompt（你的一键审批流）
 
@@ -430,9 +431,10 @@ L2 是行为层，存储你的习惯、方法和偏好。为了保证检索效�
 
 同义词表是提升候选归并质量最直接、维护成本最低的工具。
 
-- [ ] 建立 `.memory_system/meta/vocab.yaml`
-  - 格式示例：`synonyms: { concise: [简洁, 不啰嗦, 太长了, 精简一点] }`
-  - DoD：候选合并率明显上升，重复/碎片化候选数量显著减少
+- [x] 建立 `.memory_system/meta/vocab.yaml`（骨架已落地）
+  - 当前策略：`boost_only`，仅做召回加权，不做硬过滤，避免过早限制沉淀。
+  - 触发条件：同义表达 `min_support>=3` 且 `min_sources>=2` 再录入正式词表。
+  - DoD：先保证可持续演进，再用运行数据提升候选合并率。
 
 ### 6.3 置信度与阈值调参（每周一次就够）
 
@@ -505,14 +507,16 @@ Context Pack 的长度必须有硬性上限。给 AI 塞太多上下文不会让
 - [ ] 定义 L1 活跃窗口（默认只装配最近 7/14/30 天的 L1，可配置）
 
   - DoD：Context Pack 不会因为历史 L1 数量过多而变慢或超预算
-- [ ] 定义 L1 月度汇总（`monthly digest`）
+- [x] 定义 L1 月度汇总（`monthly digest`）骨架（目录 + 模板已建立）
 
   - 每月从当月的 L1 生成 1 份摘要，内容包括：主题分布/关键事件/未结事项/重要结论。
   - 生成 digest 后，该月的日级 L1 条目进入 `archive`，不再参与日常装配。
+  - 触发条件：当月 L1 >= 8 或出现明显主题重复时启用正式 digest。
   - DoD：每月有 1 份可检索的 digest，历史 L1 不会无限堆积在活跃区
-- [ ] 定义"案例库（`case library`）"策略（从 L1 上浮少量高价值案例）
+- [x] 定义"案例库（`case library`）"策略骨架（目录 + 模板已建立）
 
   - 规则：仅将极少数 L1 条目标记为 `case=true`，这类条目必须附带完整的 `situation_card + outcome + learnings`，供未来类比参考。
+  - 触发条件：可复用案例 >= 3 再正式启用 case 提升。
   - DoD：相似案例检索只在案例库里做，避免在全量 L1 日志中大海捞针
 
 ### 7.5（可选）语义检索升级路径（等流程稳定再做）
@@ -594,6 +598,7 @@ Context Pack 的长度必须有硬性上限。给 AI 塞太多上下文不会让
 
 测试集的目的是在每次调整规则之后，快速验证效果是变好了还是变差了。
 
+- [x] 建立 `inbox/conversations/_testset/` 骨架，并创建 `expectations.yaml` 模板
 - [ ] 在 `inbox/conversations/_testset/` 存放 5–10 段真实历史对话
 - [ ] 为每段对话人工写下一个"期望结果"（你自己认为这段对话应该提取出什么 L1/L2/L3）
 
@@ -634,9 +639,10 @@ Context Pack 的长度必须有硬性上限。给 AI 塞太多上下文不会让
 
 经过以上所有章节的设计，整个系统的全貌已经清晰。现在确定优先级，立即开始的是以下三件事——它们共同建立系统的最小可用骨架：
 
-- [ ] **冻结 `protocol.yaml` v0.1**
+- [x] **冻结 `protocol.yaml` v0.1**
   包含：首轮 load 契约、任务类型定义、写入闸门规则。这是一切后续工作的"宪法"，必须先冻结才能开始实施。
-- [ ] **落地 `source_manifest.yaml` + `memory_processor.md` v0.1**
+- [x] **落地 `source_manifest.yaml` + `memory_processor.md` v0.1**
   这两件事共同保障"输入台账"与"证据链"的完整性——只有输入来源有据可查，后续的每一条记忆才是可信的。
 - [ ] **落地 `context_loader.md` v0.1 + `memory-orchestrator` skill 骨架**
   这是把"使用摩擦降下来"的关键一步。在系统能跑通之后，第一个实感是"用起来是否顺手"，而不是"功能是否完整"。
+  - 备注：`context_loader.md` 与三条路由 skill 已可用；`memory-orchestrator` 作为统一入口可后续再封装。

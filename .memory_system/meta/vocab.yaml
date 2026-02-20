@@ -1,0 +1,19 @@
+version: "0.1"
+updated_at: "2026-02-20"
+
+# vocab 只做“召回加权”，不做“硬过滤”
+policy:
+  mode: boost_only
+  min_support: 3
+  min_sources: 2
+  review_cycle: weekly
+  notes:
+    - "同义词先观察，不预置大词库，避免过早限制提取"
+    - "仅当漏召回或重复主题明显时，再增量录入"
+
+# 结构：规范主题 -> 同义表达列表
+synonyms: {}
+
+# 可选：记录被拒绝或需观察的词，避免反复引入噪声
+watchlist: []
+

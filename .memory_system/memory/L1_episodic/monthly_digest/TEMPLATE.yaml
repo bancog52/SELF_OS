@@ -1,0 +1,17 @@
+version: "0.1"
+id: "digest-YYYY-MM"
+layer: L1
+status: confirmed
+created_at: "YYYY-MM-DD"
+updated_at: "YYYY-MM-DD"
+month: "YYYY-MM"
+
+summary:
+  themes: []
+  key_events: []
+  open_loops: []
+  key_learnings: []
+  next_focus: []
+
+source_refs: []
+

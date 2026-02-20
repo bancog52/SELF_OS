@@ -5,6 +5,9 @@
 
 ## 输入
 - `.memory_system/meta/insights_queue.yaml` 中的 pending 条目
+- `.memory_system/meta/indexes/memory_index.yaml`（用于确认 index_patch 落地）
+- `.memory_system/meta/source_manifest.yaml`（用于推进来源文件处理状态）
+- `.memory_system/meta/insights_queue_history/YYYY-MM.yaml`（不存在则创建，用于归档审计）
 
 ## 审核模式
 默认使用聊天内逐条确认（per-item）。支持一次处理 3–10 条候选。
@@ -93,11 +96,50 @@ index_patch:
     tags: [social, 边界设定]
     updated_at: "2026-02-20"
     filepath: "memory/L2_procedural/social/l2c-boundary-setting.yaml"
+
+archive_patch:
+  target_file: ".memory_system/meta/insights_queue_history/2026-02.yaml"
+  append:
+    - archive_id: "2026-02-20-l2c-time-block-first-confirm"
+      candidate_id: "l2c-time-block-first"
+      action: confirm
+      applied_at: "2026-02-20"
+      source_file: "inbox/conversations/2026-02-20_work-life-planning-demo.md"
+      target_memory_file: "memory/L2_procedural/work/l2c-time-block-first.yaml"
+      reason: "原文多次提到先锁定深度工作时段，模式可复用"
+    - archive_id: "2026-02-20-l2c-public-sharing-judgment-reject"
+      candidate_id: "l2c-public-sharing-judgment"
+      action: reject
+      applied_at: "2026-02-20"
+      source_file: "inbox/conversations/2026-02-20_work-life-planning-demo.md"
+      reason: "一次性情境，不具备长期复用价值"
 ```
 
 ## 规则
 - 没有用户显式操作的条目，不得变成 `confirmed`。
 - `index_patch` 只为 action = confirm 或 edit 的条目生成。
 - reject/defer 不产出索引条目，但必须在 decisions 中记录原因。
+- `archive_patch` 需覆盖本次已决策条目（至少 confirm/edit/reject）。
 - 枚举字段（domain/proposed_layer/action 等）不得改写为未定义值。
 - `theme/pattern/method/principle/anti_pattern` 需保持短结构，避免长段散文。
+
+## Review 闭环完成判定（必须全部满足）
+
+一次 review 任务只有在以下条件全部满足时，才算“已完成”：
+
+1. `insights_queue.yaml` 已按本次 decisions 更新：
+   - confirm/edit/reject 的条目从 pending 移除；
+   - defer 条目保留在 pending（除非用户明确要求归档 defer）。
+2. confirm/edit 条目已落库为正式 L2/L3 文件（edit 使用 edited_content）。
+3. `memory_index.yaml` 已写入本次 index_patch（仅 confirm/edit）。
+4. 本次已决策条目已追加到月度归档：
+   - 目标文件：`.memory_system/meta/insights_queue_history/YYYY-MM.yaml`
+   - 若文件不存在则创建；若存在则追加（按 `archive_id` 幂等去重）。
+5. `source_manifest.yaml` 已推进状态：
+   - 若该来源文件相关候选已全部处理完成，状态推进到 `load_ready`；
+   - 若仍有 defer/pending，保持 `l1_done`。
+6. 已执行落库后校验并向用户汇报：
+   - pending 数量、archive 新增数量、文件创建数量、索引新增数量、manifest 新状态。
+
+### 来源无法定位时的处理（强制）
+- 若无法从候选唯一定位到 source_manifest 条目，必须先向用户确认 `source_id/source_file`，不得宣称“review 完成”。

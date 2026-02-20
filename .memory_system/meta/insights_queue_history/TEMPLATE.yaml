@@ -1,0 +1,16 @@
+version: "0.1"
+updated_at: "YYYY-MM-DD"
+month: "YYYY-MM"
+
+items: []
+
+# 示例：
+# - archive_id: "2026-02-20-l2c-time-block-first-confirm"
+#   candidate_id: "l2c-time-block-first"
+#   action: confirm
+#   applied_at: "2026-02-20"
+#   source_file: "inbox/conversations/2026-02-20_work-life-planning-demo.md"
+#   reason: "模式稳定，证据充分"
+#   target_memory_file: "memory/L2_procedural/work/l2c-time-block-first.yaml"
+#   index_id: "l2c-time-block-first"
+

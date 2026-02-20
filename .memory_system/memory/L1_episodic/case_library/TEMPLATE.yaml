@@ -1,0 +1,28 @@
+version: "0.1"
+id: "case-YYYYMMDD-slug"
+layer: L1
+status: confirmed
+created_at: "YYYY-MM-DD"
+updated_at: "YYYY-MM-DD"
+
+title: "案例标题"
+situation_card:
+  domain: life
+  problem_type: other
+  goal: ""
+  constraints: []
+  risks: []
+  time_horizon: ""
+  stakeholders: []
+  keywords: []
+
+choice: ""
+outcome: ""
+learnings: ""
+
+linked_items:
+  l2: []
+  l3: []
+
+source_refs: []
+

@@ -99,8 +99,11 @@ SELF.OS/
 ├── plan-codex.md                    ← 项目设计文档
 └── .memory_system/
     ├── inbox/conversations/         ← 把待处理的对话 .md 文件放这里
+    │   └── _testset/                ← 回归测试样本骨架（逐步补 5–10 条）
     ├── memory/                      ← 沉淀后的记忆存储
     │   ├── L1_episodic/
+    │   │   ├── monthly_digest/      ← 月度摘要骨架（满足触发条件后启用）
+    │   │   └── case_library/        ← 案例库骨架（满足触发条件后启用）
     │   ├── L2_procedural/
     │   ├── L3_semantic/
     │   └── L4_core_identity/        ← 手动维护
@@ -108,7 +111,9 @@ SELF.OS/
     ├── meta/
     │   ├── indexes/memory_index.yaml   ← 记忆索引（自动维护）
     │   ├── insights_queue.yaml         ← 待确认候选（自动维护）
-    │   └── source_manifest.yaml        ← 文件处理台账（自动维护）
+    │   ├── insights_queue_history/     ← review 归档（按月 YYYY-MM.yaml）
+    │   ├── source_manifest.yaml        ← 文件处理台账（自动维护）
+    │   └── vocab.yaml                  ← 同义词与主题词表骨架（按数据增量维护）
     └── prompts/                     ← AI 执行用的指令文件（无需修改）
 ```
 

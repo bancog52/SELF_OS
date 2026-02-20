@@ -1,0 +1,16 @@
+version: "0.1"
+updated_at: "2026-02-20"
+
+# 每条测试样本都维护“期望提取结果”
+# 说明：先写粗粒度目标，后续再细化
+cases: []
+
+# 示例（按需复制）
+# - source_file: "2026-02-20_sample.md"
+#   expected:
+#     l1_should_exist: true
+#     l2_themes: ["沟通节奏", "边界管理"]
+#     l3_themes: ["需求先于表达"]
+#     must_have_evidence: true
+#     notes: "允许 wording 变化，但主题应稳定命中"
+

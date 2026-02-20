@@ -10,7 +10,6 @@
 ## Skills 目录
 
 - 主目录：`.agent/skills/`
-- 兼容目录：`.agent/SKILL/`
 - 每个 skill 入口文件均为：`SKILL.md`
 
 ## 路由约定（首轮）

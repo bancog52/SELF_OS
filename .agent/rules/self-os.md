@@ -1,4 +1,7 @@
 ---
+trigger: always_on
+glob:
+  - "**/*"
 description: SELF.OS 记忆系统首轮路由规则与帮助说明
 ---
 

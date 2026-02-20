@@ -10,10 +10,10 @@
 - `protocol`：`.memory_system/protocol.yaml`
 
 ## 规则
-1. 不直接写文件，只输出结构化内容。
+1. ⛔ **严禁直接写入任何文件**：只输出结构化 YAML 内容，由用户决定后续操作。
 2. 每个 L2/L3 候选必须至少包含 1 条 evidence 引用。
-3. 不得自动确认 L2/L3，默认 `status: pending`。
-4. 输出保持短小、机器可读。
+3. ⛔ **严禁自动确认 L2/L3**，默认 `status: pending`，写入 insights_queue 而非 memory 目录。
+4. 输出完成后停止，等待用户指令，不得预判并继续执行下一步。
 5. 字段治理遵循 `protocol.field_governance`：
    - 强约束字段只能使用枚举值；
    - 半约束字段按模板和长度要求填写；

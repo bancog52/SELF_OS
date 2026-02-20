@@ -1,0 +1,31 @@
+﻿# ============================================================
+# 文件：source_manifest.yaml（原始输入处理台账）
+# 作用：追踪每个放入 inbox/conversations/ 的原始对话文件的处理状态。
+#       确保不漏处理、不重复处理，任何时候都能知道"这个文件处理到哪一步了"。
+# 写入者：memory_processor.md（ingest 时通过 manifest_patch 更新状态）
+#         你（用户）可手工添加 notes 字段备注
+# 状态流转：new → processing → l1_done → load_ready
+#           （如未完结对话：new → ongoing，待完结后重新处理）
+#
+# 条目格式示例：
+# entries:
+#   - source_id: "conv-20260220-work-life-demo"
+#     filepath: "inbox/conversations/2026-02-20_work-life-planning-demo.md"
+#     checksum: "a3f9..."        # 文件内容 MD5，用于检测文件是否被修改
+#     imported_at: "2026-02-20"
+#     processed_at: null
+#     status: new                # new | processing | l1_done | load_ready | ongoing | skipped | failed
+#     notes: ""                  # 人工备注，如"未完结，待补充"
+# ============================================================
+
+version: "0.1"
+updated_at: "2026-02-20"
+
+entries:
+  - source_id: "conv-20260220-work-life-demo"
+    filepath: "inbox/conversations/2026-02-20_work-life-planning-demo.md"
+    checksum: "9BF4B9F3106DA9B51D6A53055FD4FC1F"
+    imported_at: "2026-02-20"
+    processed_at: null
+    status: new
+    notes: "公开示例文件，待执行 memory-ingest。"

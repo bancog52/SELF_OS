@@ -1,0 +1,92 @@
+version: "0.2"
+last_updated: "2026-02-20"
+
+defaults:
+  encoding: "utf-8"
+  yaml_indent_spaces: 2
+  review_mode: "per_item_chat"
+  l1_active_window_days: 14
+
+task_types:
+  - id: "default"
+    description: "兜底类型：任务类型不明确时使用。"
+  - id: "daily_life"
+    description: "日常沟通、生活安排与轻量选择。"
+  - id: "planning"
+    description: "目标拆解、路径设计与节奏安排。"
+  - id: "decision"
+    description: "涉及取舍与代价的重要判断场景。"
+  - id: "reflection"
+    description: "复盘、提炼经验与迭代改进。"
+
+domain_values:
+  - work
+  - social
+  - life
+  - learning
+  - health
+  - finance
+  - creative
+
+# 记忆条目状态（L1/L2/L3/L4）
+memory_status_values:
+  - pending
+  - confirmed
+  - archived
+  - rejected
+
+# 输入台账状态（source_manifest）
+source_manifest_status_values:
+  - new
+  - processing
+  - l1_done
+  - load_ready
+  - ongoing
+  - skipped
+  - failed
+
+source_manifest_flow:
+  default: "new -> processing -> l1_done -> load_ready"
+  ongoing_case: "new -> ongoing -> processing"
+
+write_gate:
+  L1:
+    allow_realtime_write: false
+    source_required: "manual_md_inbox"
+    notes: "仅处理 inbox 中已结束对话。"
+  L2:
+    default_status: "pending"
+    auto_confirm: false
+    trigger:
+      repeat_count_min: 3
+      explicit_preference_allowed: true
+  L3:
+    default_status: "pending"
+    auto_confirm: false
+  L4:
+    manual_only: true
+    audit_log: ".memory_system/meta/evolution_log.yaml"
+
+assemble_contract:
+  first_turn_load_required: true
+  fallback_light_load: true
+  principle_first_order:
+    - L4
+    - L3
+    - L2
+    - L1
+  include_only_status:
+    - confirmed
+  l1_window_days: 14
+  budget:
+    L4_max_items: 3
+    L3_max_items: 4
+    L2_max_items: 4
+    L1_max_items: 3
+  no_hit_behavior: "explicit_message"
+
+guardrails:
+  reject_if_no_evidence: true
+  forbidden_write_types:
+    - "sensitive_personal_data"
+    - "unverifiable_claim"

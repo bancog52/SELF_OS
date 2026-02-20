@@ -1,0 +1,45 @@
+﻿# ============================================================
+# 文件：memory_index.yaml（轻量记忆索引）
+# 作用：所有 confirmed 记忆条目的快速查询入口。
+#       装配时先查本索引找到候选，再按 filepath 精准打开目标文件，
+#       避免每次装配都全量扫描 memory/ 目录。
+# 写入者：
+#   - L1 条目：memory_processor.md（ingest 时通过 l1_index_patch 写入）
+#   - L2/L3 条目：memory_review.md（confirm/edit 时通过 index_patch 写入）
+# 规则：
+#   - 只收录 status=confirmed 的条目
+#   - 本文件是加速索引，不是事实源；事实源是 memory/ 下的各 YAML 文件
+#   - 若索引损坏，可从 memory/ 文件重建，不影响数据完整性
+#
+# 条目格式示例：
+# items:
+#   # L1 条目（含 situation 检索字段）
+#   - id: "l1-20260220-weekly-plan"
+#     layer: L1
+#     tags: [周计划, 时间管理, 作息]
+#     updated_at: "2026-02-20"
+#     filepath: "memory/L1_episodic/2026-02/l1-20260220-weekly-plan.yaml"
+#     situation:                              # 从 situation_card 提取，用于快速匹配
+#       problem_type: planning                # 必须从枚举取值
+#       domain: life                          # 必须从枚举取值
+#       keywords: [周计划, 深度工作, 运动]
+#     has_decision_trace: true               # 是否含决策记录，详情见 L1 文件
+#
+#   # L2 条目
+#   - id: "l2c-time-block-first"
+#     layer: L2
+#     tags: [work, 时间管理, 执行节奏]
+#     updated_at: "2026-02-20"
+#     filepath: "memory/L2_procedural/work/l2c-time-block-first.yaml"
+#
+#   # L3 条目
+#   - id: "l3c-outcome-before-tool"
+#     layer: L3
+#     tags: [work, 任务推进, 结果导向]
+#     updated_at: "2026-02-20"
+#     filepath: "memory/L3_semantic/l3c-outcome-before-tool.yaml"
+# ============================================================
+
+version: "0.1"
+updated_at: "2026-02-19"
+items: []

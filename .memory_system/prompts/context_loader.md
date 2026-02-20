@@ -65,6 +65,37 @@ no_hit_report:
 3. 按 situation_card.keywords 检索 memory_index，选 L3/L2
 4. 最后可选加入 0–3 条相关 L1 案例
 
+## 匹配与排序规则（强制，保证跨会话一致）
+
+### 1) 候选池过滤
+- 仅纳入 `status=confirmed` 的 L1/L2/L3 条目。
+- L1 仅纳入最近 14 天条目。
+- L4 与 intent 不参与检索打分，固定全量加载。
+- 检索与评分只使用主字段（`tags`、`situation.*`、标准 `content` 字段），不使用 `content.extra/extensions`。
+
+### 2) 关键词归一化
+- 对 `situation_card.keywords` 与条目 tags 执行：去重、去首尾空格、统一小写。
+- 空关键词不参与匹配。
+
+### 3) 打分公式（对 L1/L2/L3 执行）
+- `score = keyword_exact*3 + tag_overlap*2 + problem_type_match*2 + domain_match*1 + recency_bonus`
+- `keyword_exact`: 关键词精确命中数量。
+- `tag_overlap`: tags 交集数量。
+- `problem_type_match`: 若条目 `situation.problem_type` 与当前一致，取 1，否则 0（L2/L3 无该字段时取 0）。
+- `domain_match`: 若条目 domain 与当前 `situation_card.domain` 一致，取 1，否则 0。
+- `recency_bonus`: 仅 L1 生效；7 天内为 2，8–14 天为 1，其余为 0。
+
+### 4) 选择阈值
+- L3/L2：`score >= 2` 才可入选。
+- L1：`score >= 1` 才可入选。
+
+### 5) 排序与并列规则（tie-break）
+- 主排序：`score` 降序。
+- 次排序：`layer_priority`（`L3 > L2 > L1`）。
+- 三排序：`updated_at` 降序。
+- 四排序：`id` 字典序升序。
+- 以上四层规则必须全部执行，禁止随机抽取。
+
 ## 硬约束
 - 仅使用 `confirmed` 条目（L4 和 intent 除外，它们全量加载）
 - 输出必须简短、明确

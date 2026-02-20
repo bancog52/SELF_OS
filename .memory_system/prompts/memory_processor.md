@@ -14,6 +14,10 @@
 2. 每个 L2/L3 候选必须至少包含 1 条 evidence 引用。
 3. 不得自动确认 L2/L3，默认 `status: pending`。
 4. 输出保持短小、机器可读。
+5. 字段治理遵循 `protocol.field_governance`：
+   - 强约束字段只能使用枚举值；
+   - 半约束字段按模板和长度要求填写；
+   - 自定义信息仅可写入 `content.extra` 或 `extensions`。
 
 ---
 
@@ -35,6 +39,8 @@ career_decision | job_search | relationship | self_healing |
 reflection_and_learning | planning | daily_coordination |
 conflict_resolution | social_etiquette_decision | other
 ```
+
+> 若无法可靠归类，必须使用 `other`，禁止自造新枚举值。
 
 ### `id` 命名格式
 - L1：`l1-YYYYMMDD-<slug>`，例如 `l1-20260220-weekly-plan`
@@ -116,6 +122,7 @@ conflict_resolution | social_etiquette_decision | other
 > L2 与 L3 的 content 结构差异：
 > - L2 用 `pattern` + `method`（描述行为模式和执行方法）
 > - L3 用 `principle` + `anti_pattern`（描述认知原则和反例）
+> - 如需补充额外上下文，使用 `content.extra`，不要新增同级主字段。
 
 ---
 
@@ -161,3 +168,5 @@ conflict_resolution | social_etiquette_decision | other
 - 证据较弱时降低 `confidence`，保持 `pending`。
 - 若对话未结束，manifest 状态应设为 `ongoing`。
 - confidence < 0.75 的候选不应生成，除非确实有保留价值（需在 notes 中说明）。
+- 文本字段避免长段散文：`theme` 建议 4-24 字，`pattern/method/principle/anti_pattern` 建议 20-120 字。
+- 可扩展字段仅允许 `content.extra` 或 `extensions`，且默认不参与检索与评分。

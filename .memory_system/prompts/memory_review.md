@@ -34,6 +34,7 @@ confirm | edit | reject | defer
 ### `edited_content` 结构（仅 `edit` 时）
 - 必须是完整替换后的 `content` 对象，包含原字段（domain/theme/pattern/method 或 principle/anti_pattern）
 - 不能只写改动部分，必须写完整结构
+- 可选扩展字段只能放在 `content.extra`（不得新增其他同级主字段）
 - 示例：
 ```yaml
 edited_content:
@@ -98,3 +99,5 @@ index_patch:
 - 没有用户显式操作的条目，不得变成 `confirmed`。
 - `index_patch` 只为 action = confirm 或 edit 的条目生成。
 - reject/defer 不产出索引条目，但必须在 decisions 中记录原因。
+- 枚举字段（domain/proposed_layer/action 等）不得改写为未定义值。
+- `theme/pattern/method/principle/anti_pattern` 需保持短结构，避免长段散文。

@@ -1,4 +1,4 @@
-version: "0.2"
+version: "0.3"
 last_updated: "2026-02-20"
 
 defaults:
@@ -90,3 +90,71 @@ guardrails:
   forbidden_write_types:
     - "sensitive_personal_data"
     - "unverifiable_claim"
+
+# 字段治理：避免“过死”或“过散”
+field_governance:
+  strict_enum_fields:
+    - layer
+    - status
+    - task_type
+    - task_type_guess
+    - domain
+    - problem_type
+    - proposed_layer
+    - action
+    - manifest_patch.new_status
+
+  enum_fallback_policy:
+    # 无法可靠归类时使用兜底值，不允许自造枚举
+    problem_type: other
+    task_type: default
+    task_type_guess: default
+
+  semi_structured_fields:
+    # 规则：保持短句、信息完整、可检索；不写长段散文
+    content.theme:
+      min_chars: 4
+      max_chars: 24
+      format: "短主题标签"
+    content.pattern:
+      min_chars: 20
+      max_chars: 120
+      format: "1-2句，描述稳定行为模式"
+    content.method:
+      min_chars: 20
+      max_chars: 120
+      format: "1-2句，描述可执行做法"
+    content.principle:
+      min_chars: 20
+      max_chars: 120
+      format: "1-2句，描述认知原则"
+    content.anti_pattern:
+      min_chars: 20
+      max_chars: 120
+      format: "1-2句，描述应避免模式"
+    situation_card.goal:
+      min_chars: 8
+      max_chars: 80
+    situation_card.constraints:
+      max_items: 5
+      item_max_chars: 40
+    situation_card.risks:
+      max_items: 5
+      item_max_chars: 40
+    situation_card.keywords:
+      max_items: 8
+      item_max_chars: 16
+
+  extensible_fields:
+    # 自定义字段统一入口，不污染主契约
+    allowed_paths:
+      - content.extra
+      - extensions
+    key_style: snake_case
+    max_depth: 2
+    max_keys_per_object: 8
+    max_value_chars: 120
+    rules:
+      - "扩展字段不得覆盖主字段含义"
+      - "扩展字段默认不参与检索与评分"
+      - "如需参与检索，需先升级为正式字段并更新 schema/protocol"
